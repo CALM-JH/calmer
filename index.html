@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>잠시 쉬어가는 호흡 · 마음 안정화 도구</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            slateDeep: '#0f171a',
+            tealCard: '#162428',
+            tealBorder: '#243c42',
+            sageSoft: '#88b5a7',
+            sageBright: '#a7d7c8',
+            warmAmber: '#e5b869',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 부드러운 호흡 애니메이션 및 터치 최적화 */
+    body {
+      background-color: #0f171a;
+      color: #e6f0ee;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #breath-circle {
+      transition-property: transform, background-color, box-shadow;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .ring-pulse {
+      animation: pulse-ring 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% {
+        opacity: 0.25;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.5;
+        transform: scale(1.06);
+      }
+    }
+
+    /* 탭 전환 부드러운 페이드 */
+    .tab-panel {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243c42;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-sageSoft selection:text-slateDeep">
+
+  <!-- 상단 고정 긴급 도움 배너 -->
+  <header class="sticky top-0 z-50 bg-[#122024]/95 backdrop-blur-md border-b border-tealBorder px-4 py-3 shadow-lg">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0 animate-pulse"></span>
+        <p class="text-xs sm:text-sm font-medium text-teal-50 truncate">
+          지금 당장 버티기 힘들다면
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a
+          href="tel:109"
+          class="inline-flex items-center gap-1 bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-200 border border-rose-400/40 rounded-full px-3 py-1.5 text-xs font-bold transition"
+          aria-label="자살예방상담전화 109 전화걸기"
+        >
+          <span>📞</span> 109 상담
+        </a>
+        <a
+          href="tel:119"
+          class="inline-flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-200 border border-amber-400/40 rounded-full px-3 py-1.5 text-xs font-bold transition"
+          aria-label="긴급구급 119 전화걸기"
+        >
+          119
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 (모바일 세로형 최적화) -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-10 flex flex-col gap-5">
+
+    <!-- 헤더 타이틀 & 짧은 안심 문구 -->
+    <section class="text-center space-y-1.5">
+      <h1 class="text-2xl font-bold tracking-tight text-white">잠시 숨을 고르는 시간</h1>
+      <p class="text-sm text-teal-200/80 leading-relaxed">
+        지금 이 순간은 지나갑니다.<br />천천히 하나씩 따라 해보세요.
+      </p>
+    </section>
+
+    <!-- 3가지 기능 탭 네비게이션 -->
+    <nav class="grid grid-cols-3 gap-1.5 bg-tealCard p-1.5 rounded-2xl border border-tealBorder shadow-inner" role="tablist" aria-label="안정화 도구 선택">
+      <button
+        id="tab-btn-breath"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-breath"
+        onclick="switchTab('breath')"
+        class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sageSoft text-slateDeep shadow"
+      >
+        호흡 안정
+      </button>
+      <button
+        id="tab-btn-grounding"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-grounding"
+        onclick="switchTab('grounding')"
+        class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-teal-100/75 hover:text-white"
+      >
+        감각 찾기
+      </button>
+      <button
+        id="tab-btn-safety"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-safety"
+        onclick="switchTab('safety')"
+        class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-teal-100/75 hover:text-white"
+      >
+        안전 메모
+      </button>
+    </nav>
+
+    <!-- ================= 1. 호흡 안정 (4-7-8 호흡) ================= -->
+    <section id="panel-breath" class="tab-panel flex flex-col items-center justify-between bg-tealCard border border-tealBorder rounded-3xl p-6 shadow-xl space-y-6" role="tabpanel">
+      <div class="w-full flex items-center justify-between">
+        <span class="text-xs font-medium px-3 py-1 rounded-full bg-teal-950/70 text-sageBright border border-tealBorder">
+          4-7-8 안정 호흡
+        </span>
+        <span id="cycle-badge" class="text-xs font-semibold text-teal-200">
+          완료한 호흡: <strong id="cycle-count" class="text-white text-sm">0</strong>회
+        </span>
+      </div>
+
+      <!-- 시각적 원형 호흡 애니메이션 영역 -->
+      <div class="relative w-64 h-64 flex items-center justify-center my-2">
+        <!-- 배경 가이드 링 -->
+        <div class="absolute w-60 h-60 rounded-full border border-sageSoft/20 ring-pulse"></div>
+        <div class="absolute w-48 h-48 rounded-full border border-dashed border-sageSoft/25"></div>
+
+        <!-- 실제 확장/축소 원 -->
+        <div
+          id="breath-circle"
+          class="w-36 h-36 rounded-full bg-gradient-to-br from-[#2d5b5e] to-[#1f3b40] border-2 border-sageSoft/50 shadow-[0_0_40px_rgba(136,181,167,0.2)] flex flex-col items-center justify-center text-center px-2"
+          style="transform: scale(1);"
+        >
+          <span id="breath-timer" class="text-5xl font-bold text-white tabular-nums tracking-tight">4</span>
+          <span id="breath-unit" class="text-xs text-sageBright mt-1 font-medium">준비</span>
+        </div>
+      </div>
+
+      <!-- 현재 단계 안내 텍스트 -->
+      <div class="text-center min-h-[60px] flex flex-col justify-center">
+        <p id="breath-instruction" class="text-xl font-bold text-white transition-all">
+          아래 시작 버튼을 눌러주세요
+        </p>
+        <p id="breath-subtext" class="text-xs text-teal-200/75 mt-1">
+          4초 들이마시기 · 7초 멈추기 · 8초 내쉬기
+        </p>
+      </div>
+
+      <!-- 3회 완료 격려 배너 (숨김 기본) -->
+      <div id="breath-encourage" class="hidden w-full bg-sageSoft/15 border border-sageSoft/40 rounded-2xl p-4 text-center">
+        <p class="text-sm font-semibold text-sageBright">정말 잘 해내셨어요 🌿</p>
+        <p class="text-xs text-teal-100/85 mt-1">
+          3번의 깊은 호흡을 마쳤습니다. 몸의 긴장이 조금 내려갔나요? 원하시면 계속 이어가셔도 좋습니다.
+        </p>
+      </div>
+
+      <!-- 컨트롤 버튼 -->
+      <div class="w-full grid grid-cols-3 gap-3">
+        <button
+          id="breath-toggle-btn"
+          onclick="toggleBreathing()"
+          class="col-span-2 py-4 rounded-2xl bg-sageSoft hover:bg-sageBright active:scale-[0.98] text-slateDeep font-bold text-base shadow-lg transition flex items-center justify-center gap-2"
+        >
+          <span id="breath-btn-icon">▶</span>
+          <span id="breath-btn-text">호흡 시작</span>
+        </button>
+        <button
+          onclick="resetBreathing()"
+          class="col-span-1 py-4 rounded-2xl bg-teal-950/80 hover:bg-teal-900 active:scale-[0.98] text-teal-100 border border-tealBorder font-semibold text-sm transition"
+        >
+          초기화
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 2. 감각 그라운딩 (5-4-3-2-1) ================= -->
+    <section id="panel-grounding" class="tab-panel hidden bg-tealCard border border-tealBorder rounded-3xl p-5 shadow-xl space-y-5" role="tabpanel">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">5-4-3-2-1 감각 그라운딩</h2>
+          <span id="grounding-progress-text" class="text-xs font-bold text-sageBright">0 / 15</span>
+        </div>
+        <p class="text-xs text-teal-200/80 leading-relaxed">
+          생각이 복잡하고 불안할 때, 지금 여기의 감각에 집중해 보세요. 찾은 항목을 하나씩 눌러 체크합니다.
+        </p>
+        <!-- 진행률 바 -->
+        <div class="w-full h-2.5 bg-teal-950 rounded-full overflow-hidden border border-tealBorder">
+          <div id="grounding-progress-bar" class="h-full bg-gradient-to-r from-sageSoft to-sageBright rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 단계별 체크리스트 컨테이너 (JS로 렌더링) -->
+      <div id="grounding-list" class="space-y-4"></div>
+
+      <!-- 모두 완료 시 메시지 (숨김 기본) -->
+      <div id="grounding-complete" class="hidden bg-sageSoft/15 border border-sageSoft/40 rounded-2xl p-5 text-center space-y-2">
+        <p class="text-base font-bold text-sageBright">지금 여기로 돌아오셨습니다 ✨</p>
+        <p class="text-xs text-teal-100/85 leading-relaxed">
+          15가지 감각을 모두 찾아내셨어요. 지금 당신은 안전한 곳에 있고, 한 걸음씩 잘 지나가고 있습니다.
+        </p>
+      </div>
+
+      <button
+        onclick="resetGrounding()"
+        class="w-full py-3.5 rounded-2xl bg-teal-950/80 hover:bg-teal-900 active:scale-[0.98] text-teal-100 border border-tealBorder font-semibold text-sm transition"
+      >
+        체크리스트 다시 하기
+      </button>
+    </section>
+
+    <!-- ================= 3. 안전계획 메모 (로컬 저장) ================= -->
+    <section id="panel-safety" class="tab-panel hidden bg-tealCard border border-tealBorder rounded-3xl p-5 shadow-xl space-y-5" role="tabpanel">
+      <div class="space-y-1">
+        <h2 class="text-lg font-bold text-white">나만의 안전계획 메모</h2>
+        <p class="text-xs text-teal-200/80 leading-relaxed">
+          힘든 순간에 빠르게 꺼내 볼 수 있도록 미리 적어두세요. 이 기기의 브라우저에만 저장됩니다.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- 항목 1 -->
+        <div class="space-y-1.5">
+          <label for="safe-action" class="block text-sm font-semibold text-sageBright">
+            1. 나를 가장 빠르게 진정시키는 행동 · 감각
+          </label>
+          <textarea
+            id="safe-action"
+            rows="3"
+            placeholder="예: 찬물 천천히 마시기, 차가운 물로 세수하기, 4-7-8 호흡 3번 하기, 창문 열어 바람 쐬기"
+            class="w-full rounded-2xl bg-[#0f191c] border border-tealBorder focus:border-sageSoft focus:ring-2 focus:ring-sageSoft/30 outline-none p-3.5 text-sm text-white placeholder:text-teal-200/35 leading-relaxed transition resize-none"
+          ></textarea>
+        </div>
+
+        <!-- 항목 2 -->
+        <div class="space-y-1.5">
+          <label for="safe-contact" class="block text-sm font-semibold text-sageBright">
+            2. 힘들 때 연락할 사람 (이름 / 전화번호)
+          </label>
+          <textarea
+            id="safe-contact"
+            rows="2"
+            placeholder="예: 엄마 010-0000-0000, 가장 편한 친구, 담당 병원/상담센터 번호"
+            class="w-full rounded-2xl bg-[#0f191c] border border-tealBorder focus:border-sageSoft focus:ring-2 focus:ring-sageSoft/30 outline-none p-3.5 text-sm text-white placeholder:text-teal-200/35 leading-relaxed transition resize-none"
+          ></textarea>
+        </div>
+
+        <!-- 항목 3 -->
+        <div class="space-y-1.5">
+          <label for="safe-word" class="block text-sm font-semibold text-sageBright">
+            3. 오늘 나에게 해주고 싶은 한마디
+          </label>
+          <textarea
+            id="safe-word"
+            rows="2"
+            placeholder="예: 지금은 파도가 높지만 곧 잠잠해질 거야. 오늘 하루도 버텨줘서 고마워."
+            class="w-full rounded-2xl bg-[#0f191c] border border-tealBorder focus:border-sageSoft focus:ring-2 focus:ring-sageSoft/30 outline-none p-3.5 text-sm text-white placeholder:text-teal-200/35 leading-relaxed transition resize-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- 알림 메시지 영역 (alert 대체) -->
+      <div id="safety-toast" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium text-center transition-all"></div>
+
+      <!-- 저장 / 지우기 버튼 -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          onclick="saveSafetyPlan()"
+          class="py-3.5 rounded-2xl bg-sageSoft hover:bg-sageBright active:scale-[0.98] text-slateDeep font-bold text-sm shadow-lg transition"
+        >
+          이 기기에 저장하기
+        </button>
+        <button
+          onclick="openClearModal()"
+          class="py-3.5 rounded-2xl bg-rose-950/50 hover:bg-rose-900/60 active:scale-[0.98] text-rose-200 border border-rose-500/30 font-semibold text-sm transition"
+        >
+          내용 지우기
+        </button>
+      </div>
+    </section>
+
+    <!-- 하단 개인정보 안심 안내 푸터 -->
+    <footer class="mt-auto pt-4 text-center space-y-1">
+      <p class="text-[11px] text-teal-200/55 leading-relaxed">
+        🔒 이 페이지의 모든 기능은 브라우저 로컬에서만 동작하며,<br />
+        외부 서버로 어떠한 개인정보나 입력 내용도 전송하지 않습니다.
+      </p>
+      <p class="text-[10px] text-teal-200/35">
+        공용 기기 사용 시 [안전 메모 → 내용 지우기]를 꼭 눌러주세요.
+      </p>
+    </footer>
+  </main>
+
+  <!-- 삭제 확인 커스텀 모달 (confirm 대체) -->
+  <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+    <div class="w-full max-w-xs bg-tealCard border border-tealBorder rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+      <h3 class="text-base font-bold text-white">메모를 모두 지울까요?</h3>
+      <p class="text-xs text-teal-200/80 leading-relaxed">
+        이 기기에 저장된 안전계획 메모가 즉시 삭제되며 복구할 수 없습니다.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          onclick="closeClearModal()"
+          class="py-3 rounded-xl bg-teal-950 text-teal-100 border border-tealBorder text-xs font-semibold hover:bg-teal-900 transition"
+        >
+          취소
+        </button>
+        <button
+          onclick="confirmClearSafetyPlan()"
+          class="py-3 rounded-xl bg-rose-500 text-white text-xs font-bold hover:bg-rose-400 transition"
+        >
+          네, 지울게요
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       탭 전환 로직
+    ========================================= */
+    function switchTab(tabName) {
+      const tabs = ['breath', 'grounding', 'safety'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabName) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sageSoft text-slateDeep shadow';
+          panel.classList.remove('hidden');
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-teal-100/75 hover:text-white';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    /* =========================================
+       1. 4-7-8 호흡 타이머 로직
+    ========================================= */
+    const BREATH_PHASES = [
+      { key: 'inhale', label: '들이마시기', text: '코로 천천히 들이마시세요', duration: 4, scale: 1.55, color: 'from-[#4f9a8c] to-[#2e6664]' },
+      { key: 'hold',   label: '멈추기',     text: '숨을 편안히 멈추세요',   duration: 7, scale: 1.55, color: 'from-[#689f97] to-[#365f63]' },
+      { key: 'exhale', label: '내쉬기',     text: '입으로 길게 내쉬세요',   duration: 8, scale: 0.92, color: 'from-[#234347] to-[#172b2f]' },
+    ];
+
+    let isBreathing = false;
+    let breathTimerId = null;
+    let currentPhaseIdx = 0;
+    let timeLeft = 4;
+    let completedCycles = 0;
+
+    const circleEl = document.getElementById('breath-circle');
+    const timerEl = document.getElementById('breath-timer');
+    const unitEl = document.getElementById('breath-unit');
+    const instructionEl = document.getElementById('breath-instruction');
+    const subtextEl = document.getElementById('breath-subtext');
+    const cycleCountEl = document.getElementById('cycle-count');
+    const encourageEl = document.getElementById('breath-encourage');
+    const btnIconEl = document.getElementById('breath-btn-icon');
+    const btnTextEl = document.getElementById('breath-btn-text');
+
+    function applyPhaseUI(phase) {
+      instructionEl.textContent = phase.text;
+      unitEl.textContent = phase.label;
+      timerEl.textContent = timeLeft;
+
+      // 애니메이션 지속 시간을 단계 초에 맞춰 자연스럽게 확대/축소
+      circleEl.style.transitionDuration = `${phase.duration}s`;
+      circleEl.style.transform = `scale(${phase.scale})`;
+      circleEl.className = `w-36 h-36 rounded-full bg-gradient-to-br ${phase.color} border-2 border-sageSoft/60 shadow-[0_0_45px_rgba(136,181,167,0.28)] flex flex-col items-center justify-center text-center px-2`;
+    }
+
+    function tickBreath() {
+      timeLeft -= 1;
+      if (timeLeft > 0) {
+        timerEl.textContent = timeLeft;
+        return;
+      }
+
+      // 다음 단계로 전환
+      currentPhaseIdx += 1;
+      if (currentPhaseIdx >= BREATH_PHASES.length) {
+        currentPhaseIdx = 0;
+        completedCycles += 1;
+        cycleCountEl.textContent = completedCycles;
+        if (completedCycles >= 3) {
+          encourageEl.classList.remove('hidden');
+        }
+      }
+
+      const nextPhase = BREATH_PHASES[currentPhaseIdx];
+      timeLeft = nextPhase.duration;
+      applyPhaseUI(nextPhase);
+    }
+
+    function toggleBreathing() {
+      if (isBreathing) {
+        // 일시정지
+        clearInterval(breathTimerId);
+        breathTimerId = null;
+        isBreathing = false;
+        btnIconEl.textContent = '▶';
+        btnTextEl.textContent = '이어서 하기';
+        unitEl.textContent = '일시정지';
+        // 멈춘 시점 크기 유지
+        const computed = getComputedStyle(circleEl).transform;
+        circleEl.style.transitionDuration = '0.2s';
+        circleEl.style.transform = computed;
+      } else {
+        // 시작 또는 재개
+        isBreathing = true;
+        btnIconEl.textContent = '⏸';
+        btnTextEl.textContent = '일시정지';
+        subtextEl.textContent = '어깨의 힘을 풀고 화면의 원만 바라보세요';
+        const phase = BREATH_PHASES[currentPhaseIdx];
+        applyPhaseUI(phase);
+        breathTimerId = setInterval(tickBreath, 1000);
+      }
+    }
+
+    function resetBreathing() {
+      clearInterval(breathTimerId);
+      breathTimerId = null;
+      isBreathing = false;
+      currentPhaseIdx = 0;
+      timeLeft = 4;
+      completedCycles = 0;
+
+      cycleCountEl.textContent = '0';
+      encourageEl.classList.add('hidden');
+      btnIconEl.textContent = '▶';
+      btnTextEl.textContent = '호흡 시작';
+      timerEl.textContent = '4';
+      unitEl.textContent = '준비';
+      instructionEl.textContent = '아래 시작 버튼을 눌러주세요';
+      subtextEl.textContent = '4초 들이마시기 · 7초 멈추기 · 8초 내쉬기';
+
+      circleEl.style.transitionDuration = '0.5s';
+      circleEl.style.transform = 'scale(1)';
+      circleEl.className = 'w-36 h-36 rounded-full bg-gradient-to-br from-[#2d5b5e] to-[#1f3b40] border-2 border-sageSoft/50 shadow-[0_0_40px_rgba(136,181,167,0.2)] flex flex-col items-center justify-center text-center px-2';
+    }
+
+    /* =========================================
+       2. 5-4-3-2-1 감각 그라운딩 로직
+    ========================================= */
+    const GROUNDING_STEPS = [
+      {
+        count: 5,
+        title: '눈에 보이는 것 5가지',
+        desc: '주변의 색깔, 물건, 빛 등을 천천히 찾아보세요.',
+        badgeColor: 'bg-teal-500/20 text-teal-200 border-teal-400/30',
+        items: ['첫 번째 보이는 것', '두 번째 보이는 것', '세 번째 보이는 것', '네 번째 보이는 것', '다섯 번째 보이는 것'],
+      },
+      {
+        count: 4,
+        title: '몸에 닿는 촉감 4가지',
+        desc: '발바닥이 바닥에 닿은 느낌, 옷감, 의자의 감촉 등',
+        badgeColor: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
+        items: ['발바닥 또는 다리 느낌', '옷이나 이불의 감촉', '손끝에 닿는 온도', '등이나 어깨의 무게감'],
+      },
+      {
+        count: 3,
+        title: '지금 들리는 소리 3가지',
+        desc: '가까운 소리부터 아주 먼 소리까지 귀 기울여 보세요.',
+        badgeColor: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/30',
+        items: ['가장 가까운 소리', '배경에 깔린 소리', '아주 작거나 먼 소리'],
+      },
+      {
+        count: 2,
+        title: '냄새 · 향기 2가지',
+        desc: '지금 맡아지는 공기 냄새, 혹은 좋아하는 향을 떠올려 보세요.',
+        badgeColor: 'bg-sky-500/20 text-sky-200 border-sky-400/30',
+        items: ['지금 주변의 공기 냄새', '좋아하는 향기 떠올리기'],
+      },
+      {
+        count: 1,
+        title: '느껴지는 맛 1가지',
+        desc: '입안의 느낌이나 시원한 물 한 모금을 떠올려 보세요.',
+        badgeColor: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30',
+        items: ['지금 입안의 맛 또는 물 한 모금'],
+      },
+    ];
+
+    const TOTAL_GROUNDING = 15;
+    let checkedSet = new Set();
+
+    function renderGrounding() {
+      const container = document.getElementById('grounding-list');
+      container.innerHTML = '';
+
+      GROUNDING_STEPS.forEach((step, sIdx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#101c1f] border border-tealBorder rounded-2xl p-4 space-y-3';
+
+        const header = document.createElement('div');
+        header.className = 'space-y-1';
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold border ${step.badgeColor}">
+              ${step.count}
+            </span>
+            <h3 class="text-sm font-bold text-white">${step.title}</h3>
+          </div>
+          <p class="text-[11px] text-teal-200/70 pl-8">${step.desc}</p>
+        `;
+        card.appendChild(header);
+
+        const btnGrid = document.createElement('div');
+        btnGrid.className = 'flex flex-col gap-2 pl-1';
+
+        step.items.forEach((label, iIdx) => {
+          const itemId = `${sIdx}-${iIdx}`;
+          const isChecked = checkedSet.has(itemId);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => toggleGroundingItem(itemId);
+          btn.className = `w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left text-sm font-medium transition-all active:scale-[0.98] ${
+            isChecked
+              ? 'bg-sageSoft/20 border-sageSoft/60 text-sageBright'
+              : 'bg-tealCard border-tealBorder text-teal-100/85 hover:border-teal-500/50'
+          }`;
+
+          btn.innerHTML = `
+            <span class="${isChecked ? 'line-through opacity-80' : ''}">${label}</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border text-xs shrink-0 ${
+              isChecked
+                ? 'bg-sageSoft border-sageSoft text-slateDeep font-bold'
+                : 'border-teal-500/40 text-transparent'
+            }">✓</span>
+          `;
+          btnGrid.appendChild(btn);
+        });
+
+        card.appendChild(btnGrid);
+        container.appendChild(card);
+      });
+
+      updateGroundingProgress();
+    }
+
+    function toggleGroundingItem(id) {
+      if (checkedSet.has(id)) {
+        checkedSet.delete(id);
+      } else {
+        checkedSet.add(id);
+      }
+      renderGrounding();
+    }
+
+    function updateGroundingProgress() {
+      const done = checkedSet.size;
+      const pct = Math.round((done / TOTAL_GROUNDING) * 100);
+      document.getElementById('grounding-progress-text').textContent = `${done} / ${TOTAL_GROUNDING}`;
+      document.getElementById('grounding-progress-bar').style.width = `${pct}%`;
+
+      const completeBox = document.getElementById('grounding-complete');
+      if (done === TOTAL_GROUNDING) {
+        completeBox.classList.remove('hidden');
+      } else {
+        completeBox.classList.add('hidden');
+      }
+    }
+
+    function resetGrounding() {
+      checkedSet.clear();
+      renderGrounding();
+      document.getElementById('panel-grounding').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* =========================================
+       3. 안전계획 메모 (localStorage)
+    ========================================= */
+    const STORAGE_KEY = 'er_safety_plan_v1';
+
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('safety-toast');
+      toast.textContent = message;
+      toast.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold text-center border transition-all ${
+        isSuccess
+          ? 'bg-sageSoft/20 border-sageSoft/50 text-sageBright'
+          : 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+      }`;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function loadSafetyPlan() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        document.getElementById('safe-action').value = data.action || '';
+        document.getElementById('safe-contact').value = data.contact || '';
+        document.getElementById('safe-word').value = data.word || '';
+      } catch (e) {
+        // localStorage 접근 불가 환경 대비
+      }
+    }
+
+    function saveSafetyPlan() {
+      try {
+        const data = {
+          action: document.getElementById('safe-action').value.trim(),
+          contact: document.getElementById('safe-contact').value.trim(),
+          word: document.getElementById('safe-word').value.trim(),
+          updatedAt: new Date().toISOString(),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showToast('✓ 이 기기의 브라우저에 안전하게 저장되었습니다.', true);
+      } catch (e) {
+        showToast('저장 공간에 접근할 수 없는 환경입니다.', false);
+      }
+    }
+
+    function openClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearSafetyPlan() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // ignore
+      }
+      document.getElementById('safe-action').value = '';
+      document.getElementById('safe-contact').value = '';
+      document.getElementById('safe-word').value = '';
+      closeClearModal();
+      showToast('저장된 내용이 모두 지워졌습니다.', true);
+    }
+
+    /* 초기 실행 */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGrounding();
+      loadSafetyPlan();
+    });
+  </script>
+</body>
+</html>
